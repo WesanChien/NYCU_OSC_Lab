@@ -314,14 +314,33 @@ int map_pages_to(unsigned long *pgd, unsigned long va, unsigned long size, unsig
         unsigned long cur_pa = pa + i * PAGE_SIZE;
         unsigned long *entry = walk_create(pgd, cur_va);
 
-        if (!entry)
+        if (!entry) {
+            uart_puts(
+                "[VM] walk_create failed, VA: "
+            );
+            uart_hex(cur_va);
+        
+            uart_puts(", page index: ");
+            uart_dec(i);
+        
+            uart_puts("\n");
+        
             return -1;
+        }
 
-        /*
-         * 不希望意外覆蓋既有 mapping。
-         */
-        if (*entry & PTE_V)
+        if (*entry & PTE_V) {
+            uart_puts(
+                "[VM] PTE already valid, VA: "
+            );
+            uart_hex(cur_va);
+        
+            uart_puts(", PTE: ");
+            uart_hex(*entry);
+        
+            uart_puts("\n");
+        
             return -1;
+        }
 
         *entry = PA_TO_PTE(cur_pa) | prot | PTE_V;
     }
@@ -391,4 +410,39 @@ void vm_user_mapping_test(void)
             "[VM] map_pages_to failed\n"
         );
     }
+}
+
+void vm_switch_pgd(unsigned long *pgd)
+{
+    /*
+     * Kernel thread / idle 若沒有自己的 address space，
+     * 就使用 kernel PGD。
+     */
+    if (!pgd)
+        pgd = vm_kernel_pgd();
+
+    /*
+     * pgd 是 kernel VA。
+     * satp.PPN 要的是 physical address。
+     */
+    unsigned long pgd_pa =
+        virt_to_phys_addr(
+            (unsigned long)pgd
+        );
+
+    unsigned long satp =
+        MAKE_SATP(pgd_pa);
+
+    asm volatile(
+        "csrw satp, %0\n"
+        "sfence.vma zero, zero\n"
+        :
+        : "r"(satp)
+        : "memory"
+    );
+}
+
+unsigned long *vm_kernel_pgd(void)
+{
+    return early_pgd;
 }

@@ -114,6 +114,19 @@ static long sys_usleep(unsigned int usec) {
 }
 
 long syscall_handler(struct trap_frame *tf) {
+    /*
+     * Allow S-mode to access pages marked PTE_U.
+     *
+     * Syscalls such as read/write/exec receive
+     * user-space pointers directly in a0/a1...
+     */
+    asm volatile(
+        "li t0, (1 << 18)\n"
+        "csrs sstatus, t0\n"
+        :
+        :
+        : "memory", "t0"
+    );
     long syscall_no = tf->a7;
 
     switch (syscall_no) {

@@ -1,6 +1,7 @@
 #include "thread.h"
 #include "uart.h"
 #include "signal.h"
+#include "vm.h"
 
 static struct task_struct tasks[MAX_THREADS];
 static unsigned char stacks[MAX_THREADS][STACK_SIZE] __attribute__((aligned(16)));
@@ -116,6 +117,7 @@ void thread_init(void) {
         tasks[i].user_stack_base = 0;
         tasks[i].user_stack_top = 0;
         tasks[i].parent = 0;
+        tasks[i].pgd = vm_kernel_pgd();
     }
 
     idle_task = &tasks[0];
@@ -152,6 +154,15 @@ struct task_struct *thread_create(thread_fn_t fn) {
     task->stack_base = (unsigned long)stacks[idx];
     task->next = 0;
 
+    task->is_user = 0;
+
+    /*
+     * 預設是 kernel thread。
+     * user_process_create_from_file()
+     * 後面會用 vm_create_user_pgd() 覆蓋。
+     */
+    task->pgd = vm_kernel_pgd();
+
     unsigned long sp = (unsigned long)&stacks[idx][STACK_SIZE];
     sp &= ~0xFUL;
 
@@ -163,13 +174,17 @@ struct task_struct *thread_create(thread_fn_t fn) {
     return task;
 }
 
-void schedule(void) {
-    struct task_struct *prev = get_current();
+void schedule(void)
+{
+    struct task_struct *prev =
+        get_current();
 
-    if (prev == 0 || run_queue_tail == 0) // 防呆, if schedule() before thread_init(), 理論上不應該發生
+    if (prev == 0 ||
+        run_queue_tail == 0)
         return;
 
-    struct task_struct *next = pick_next(prev);
+    struct task_struct *next =
+        pick_next(prev);
 
     if (next == prev)
         return;
@@ -179,6 +194,18 @@ void schedule(void) {
 
     next->state = TASK_RUNNING;
 
+    /*
+     * Lab6 Basic EX2：
+     *
+     * CPU register context 與 address space
+     * 必須一起 switch。
+     */
+    vm_switch_pgd(next->pgd);
+
+    /*
+     * satp 已經對應 next，
+     * 接著才 restore next 的 kernel context。
+     */
     switch_to(prev, next);
 }
 
@@ -215,6 +242,8 @@ void thread_exit(void) {
         next = idle_task;
 
     next->state = TASK_RUNNING;
+
+    vm_switch_pgd(next->pgd);
 
     switch_to(prev, next);
 

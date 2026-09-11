@@ -75,3 +75,29 @@ const char *skip_spaces(const char *s) {
 
     return s;
 }
+
+void *kmemset(void *dst, int value, unsigned long size)
+{
+    unsigned char *p = (unsigned char *)dst;
+
+    for (unsigned long i = 0; i < size; i++) {
+        p[i] = (unsigned char)value;
+    }
+
+    return dst;
+}
+
+void *kmemcpy(void *dst, const void *src, unsigned long size)
+{
+    unsigned char *d =
+        (unsigned char *)dst;
+
+    const unsigned char *s =
+        (const unsigned char *)src;
+
+    for (unsigned long i = 0; i < size; i++) {
+        d[i] = s[i];
+    }
+
+    return dst;
+}

@@ -48,7 +48,7 @@
 /*
  * User page flags
  */
-#define USER_PAGE_BASE_FLAGS (PTE_V | PTE_U | PTE_A | PTE_D)
+#define USER_PAGE_BASE_FLAGS (PTE_U | PTE_A | PTE_D)
 
 #define USER_CODE_FLAGS (USER_PAGE_BASE_FLAGS | PTE_R | PTE_X)
 
@@ -85,5 +85,8 @@ int map_pages_to(
 );
 
 void vm_user_mapping_test(void);
+
+void vm_switch_pgd(unsigned long *pgd);
+unsigned long *vm_kernel_pgd(void);
 
 #endif

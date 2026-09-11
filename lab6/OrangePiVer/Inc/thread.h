@@ -63,6 +63,24 @@ struct task_struct {
      */
     unsigned long *pgd;
 
+    /*
+     * Lab6 user address space bookkeeping.
+     *
+     * *_kva 是 kernel 用來存取該 physical memory 的
+     * higher-half virtual address。
+     */
+    void *user_code_kva; // kernel 要 copy / read user program 時使用的 pointer, e.g. 0xffffffc07dd20000
+    unsigned long user_code_size;
+    unsigned int user_code_order;
+
+    void *user_stack_kva;
+
+    /*
+     * 這兩個則是 U-mode 看見的 virtual addresses。
+     */
+    unsigned long user_entry; // process 在 U-mode 執行時的 PC, e.g. 0x0
+    unsigned long user_sp;
+
     unsigned long kernel_sp; // user process trap 進 kernel 時要切到哪個 kernel stack top
     unsigned long user_stack_base;
     unsigned long user_stack_top;

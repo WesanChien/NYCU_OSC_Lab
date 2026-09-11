@@ -305,25 +305,10 @@ void *alloc_pages(unsigned int order) {
             unsigned long pa = frame_addr(frame_index(page));
             unsigned long va = phys_to_virt_addr(pa);
 
-            uart_puts("[Page] Allocate PA ");
-            uart_hex(pa);
-
-            uart_puts(", VA ");
-            uart_hex(va);
-
-            uart_puts(" at order ");
-            print_dec(order);
-
-            uart_puts(", page ");
-            print_dec(frame_index(page));
-
-            uart_puts("\n");
-
             return (void *)va;
         }
     }
 
-    uart_puts("[Page] Allocation failed: out of memory\n");
     return NULL;
 }
 

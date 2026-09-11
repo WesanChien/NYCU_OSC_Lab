@@ -10,4 +10,10 @@ int starts_with(const char *s, const char *prefix);
 unsigned long hextoi(const char *s, int n);
 const char *skip_spaces(const char *s);
 
+/*
+ * Kernel memory helpers
+ */
+void *kmemset(void *dst, int value, unsigned long size);
+void *kmemcpy(void *dst, const void *src, unsigned long size);
+
 #endif

@@ -37,4 +37,20 @@
  */
 #define USER_PROG_LOAD_MAX_SIZE (USER_PROG_MAX_SIZE - USER_SIGTRAMP_SIZE)
 
+/*
+ * Lab6 user virtual address layout
+ *
+ * User program starts from VA 0.
+ *
+ * Sv39 lower canonical range ends at:
+ *   0x0000003fffffffff
+ *
+ * Therefore the last 4 KiB page is used as user stack.
+ */
+#define USER_CODE_BASE       0x0000000000000000UL
+
+#define USER_STACK_TOP       0x0000004000000000UL
+#define USER_STACK_BOTTOM    0x0000003ffffff000UL
+#define USER_VM_STACK_SIZE       0x0000000000001000UL
+
 #endif
