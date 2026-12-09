@@ -1,7 +1,7 @@
 # NYCU Operating System Capstone 2026
 
 在 **Orange Pi RV2（RISC-V 64-bit）** 上以 C 與 RISC-V 組合語言實作的 Kernel。
-從 bare-metal 啟動與 UART shell 開始，逐步加入記憶體配置、中斷處理、執行緒排程、Sv39 虛擬記憶體與虛擬檔案系統（VFS）。
+從 bare-metal 啟動與 UART shell 開始，逐步加入記憶體配置、中斷處理、執行緒排程、Sv39 虛擬記憶體與 Virtual File System。
 
 ## Lab 實作
 
